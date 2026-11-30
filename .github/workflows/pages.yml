@@ -234,4 +234,4 @@ jobs:
           NODE
           )"
 
-          supabase functions deploy --project-ref "${project_ref}" --use-api
+          supabase functions deploy --project-ref "${project_ref}" --use-api --yes
