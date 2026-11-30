@@ -30,12 +30,12 @@ test("section navigation updates URL and focus without passive history changes",
   await page.waitForTimeout(300);
   expect(await page.evaluate(() => window.history.length)).toBe(history);
 });
-test("mobile menu supports Escape and navigates between detail pages", async ({
+test("mobile Browse supports Escape and navigates between detail pages", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/experience");
-  const menu = page.locator(".site-header").getByRole("button", { name: "Menu" });
+  const menu = page.getByRole("button", { name: "Browse", exact: true });
   await menu.click();
   await expect(menu).toHaveAttribute("aria-expanded", "true");
   await page.keyboard.press("Escape");
@@ -43,7 +43,7 @@ test("mobile menu supports Escape and navigates between detail pages", async ({
   await expect(menu).toHaveAttribute("aria-expanded", "false");
   await menu.click();
   await page
-    .getByRole("navigation")
+    .getByRole("navigation", { name: "Portfolio files" })
     .getByRole("link", { name: "Writing", exact: true })
     .click();
   await expect(page).toHaveURL(/\/writing$/);

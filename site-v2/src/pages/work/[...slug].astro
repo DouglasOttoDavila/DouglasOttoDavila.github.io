@@ -4,6 +4,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
 import ContactBand from '../../components/ContactBand.astro';
 import ProjectPreview from '../../components/ProjectPreview.astro';
+import TerminalProjectPreview from '../../components/TerminalProjectPreview.astro';
+import { featuredProjectIds, projectEvidence } from '../../data/portfolio';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
@@ -12,13 +14,16 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const { Content, headings } = await render(project);
+const evidence = projectEvidence[project.id];
+const contextGraph = project.id === 'context-graph';
+const socialImage = featuredProjectIds.some(id => id === project.id) ? '/social/' + project.id + '.png' : undefined;
 ---
 
-<BaseLayout title={`${project.data.title} — Douglas D'Avila`} description={project.data.description} current="work">
+<BaseLayout title={`${project.data.title} — Douglas D'Avila`} description={project.data.description} current="work" image={socialImage}>
   <article class={`case-study tone-${project.data.signal}`}>
     <header class="case-study-hero section-shell">
-      <a class="back-link" href="/work"><span aria-hidden="true">←</span> All work</a>
-      <div class="case-study-title">
+      <a class="back-link" href={contextGraph ? "/work#context-graph" : "/work"}><span aria-hidden="true">←</span> All work</a>
+      <div class="case-study-title" data-context-heading={contextGraph || undefined}>
         <p class="section-context">{project.data.kind.replace('-', ' ')} · {project.data.year}</p>
         <h1>{project.data.title}</h1>
         <p>{project.data.description}</p>
@@ -28,13 +33,19 @@ const { Content, headings } = await render(project);
         <strong>{project.data.status}</strong>
         <ul>{project.data.skills.map((skill) => <li>{skill}</li>)}</ul>
       </div>
+      {contextGraph && <TerminalProjectPreview id={project.id} expanded />}
     </header>
 
     <div class="case-transition" aria-hidden="true"><i></i><i></i><i></i><i></i><span></span></div>
-    <aside class="terminal-only terminal-outline case-outline"><p>On this page</p><nav aria-label="Project sections">{headings.filter(h => h.depth === 2).map(h => <a href={`#${h.slug}`}>{h.text}</a>)}</nav></aside>
+    <details class="terminal-only terminal-outline case-outline" open data-case-outline><summary>On this page</summary><nav aria-label="Project sections">{headings.filter(h => h.depth === 2).map(h => <a href={`#${h.slug}`}>{h.text}</a>)}</nav></details>
 
-    <div class="case-study-body section-shell prose">
-      <div class="terminal-only case-preview"><ProjectPreview id={project.id}/></div>
+    <div class:list={["case-study-body section-shell prose", {"knowledge-case": project.id === "enterprise-knowledge-base"}]}>
+      {evidence && <section class="terminal-only case-evidence" aria-label="Project evidence">
+        <p class="case-question">{evidence.question}</p>
+        <dl><div><dt>My contribution</dt><dd>{evidence.contribution}</dd></div><div><dt>What you can inspect</dt><dd>{evidence.verification}</dd></div></dl>
+        {project.data.labUrl === '/lab/commerce-release' && <a class="text-link" href={project.data.labUrl} data-astro-reload>Open the public sandbox →</a>}
+      </section>}
+      {!contextGraph && project.id !== "enterprise-knowledge-base" && <div class="terminal-only case-preview"><ProjectPreview id={project.id}/></div>}
       {project.id === 'user-story-evaluator' && <aside class="terminal-only case-demo-note">The Lab demo uses deterministic INVEST scoring. Google sign-in and owner approval are required.</aside>}
       <Content />
       <aside class="case-study-links" aria-label="Project links">

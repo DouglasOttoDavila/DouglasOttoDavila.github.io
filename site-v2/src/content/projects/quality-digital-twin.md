@@ -4,7 +4,7 @@ description: Replay three synthetic releases, follow evidence trails, and fork b
 kind: experiment
 status: prototype
 year: 2026
-skills: [Event replay, Evidence modeling, Bounded AI]
+skills: [Generative AI testing, LLM output validation, Citation validation, Evidence modeling]
 signal: teal
 labUrl: /lab/quality-digital-twin
 ---
@@ -20,3 +20,9 @@ Replay immutable synthetic events, inspect directed claim trails, compare local 
 ## AI with boundaries
 
 Public replay contains authored interpretations. Optional live analysis uses server-side authentication and the shared Lab allowance. Model commentary never edits evidence or decides release readiness.
+
+## Generative AI testing evidence
+
+The validation suite checks that structured AI responses reject nonexistent artifact citations and unsupported claims of verified evidence. A prompt-injection fixture checks that artifact content remains untrusted data under the analyst policy. These are bounded schema and policy checks, not a claim that all hallucinations or prompt attacks are prevented.
+
+Inspect the [validation tests](https://github.com/DouglasOttoDavila/DouglasOttoDavila.github.io/blob/main/site-v2/tests/twin-domain.spec.ts) for the concrete assertions.

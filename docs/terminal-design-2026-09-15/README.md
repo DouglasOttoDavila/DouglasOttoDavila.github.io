@@ -2,6 +2,8 @@
 
 Status: implemented as the alternate Terminal version in `site-v2`. References generated September 15, 2026 with the built-in image tool. The images remain design concepts; see [implementation notes](implementation.md) for validation and intentional differences.
 
+See the [current Terminal workspace and route inventory](../terminal-workspace.md) for the later implementation.
+
 ## Review the reference set
 
 Open [the visual gallery](gallery.html). It contains the homepage plus one desktop reference for every remaining rendered page: 18 images total. The 17 new views include each of the four generated project routes. Articles link to LinkedIn; the document generator links to its source. Neither needs an invented local detail/tool route. Legacy is a redirect, not a separate design.

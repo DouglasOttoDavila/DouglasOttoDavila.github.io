@@ -5,22 +5,19 @@ company: Object Edge
 location: Brazil · Hybrid
 start: Jan 2023
 end: Apr 2024
-summary: Led automation strategy, framework practices, mentoring, and delivery quality across client projects.
+summary: Led automation transformation across five development teams, standardizing frameworks, CI/CD integration, and engineering practices.
 responsibilities:
-  - Led the QA automation practice across multiple client projects.
-  - Introduced shared practices in test design, reporting, and CI integration.
-  - Managed performance and mentoring, improving team productivity and reducing defect leakage.
+  - "Scaled test automation across five development teams, standardizing framework architecture, code reviews, and testing practices."
+  - "Integrated continuous testing with Jenkins and Docker and designed an API test automation suite."
+  - "Mentored QA engineers in automation, SDET practices, CI/CD integration, and shift-left quality."
 outcomes:
-  - value: 50%
-    label: shorter regression execution
+  - value: "5"
+    label: development teams supported
     verified: true
-  - value: 20%
-    label: better defect detection
-    verified: true
-skills: [Cypress, WebdriverIO, CI/CD, Jira, Leadership, Test strategy, Reporting]
+skills: ["Selenium", "WebdriverIO", "Python", "JavaScript", "Jenkins", "Docker", "REST APIs", "Leadership"]
 stage: automation
 ---
 
-- Established shared automation practices across multiple delivery streams.
-- Improved framework maintainability, reporting discipline, and CI integration.
-- Mentored engineers and helped teams treat quality as a shared engineering responsibility.
+- Scaled test automation across five development teams, standardizing framework architecture, code reviews, and testing practices.
+- Integrated continuous testing with Jenkins and Docker and designed an API test automation suite.
+- Mentored QA engineers in automation, SDET practices, CI/CD integration, and shift-left quality.

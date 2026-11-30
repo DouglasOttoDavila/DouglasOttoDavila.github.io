@@ -1,10 +1,19 @@
 ---
-interface Props { id: string }
-const { id } = Astro.props;
+interface Props { id: string; expanded?: boolean }
+const { id, expanded = false } = Astro.props;
+const contextGraph = id === 'context-graph';
+const linked = contextGraph && !expanded;
+const Frame = linked ? 'a' : 'div';
 ---
-<div class="terminal-only work-terminal-preview">
-  <p>Illustration</p>
+<Frame
+  class:list={['terminal-only work-terminal-preview', { 'context-project-frame': contextGraph, 'context-project-expanded': expanded }]}
+  href={linked ? '/work/context-graph' : undefined}
+  aria-label={linked ? 'Open Operational Context Graph preview' : undefined}
+  data-context-preview={contextGraph || undefined}
+>
+  <p>{contextGraph ? 'context-graph.md' : 'Illustration'}{contextGraph && <span>{linked ? 'Open file' : 'Illustrative preview'}</span>}</p>
   <svg class="mini-schematic" viewBox="0 0 280 94" role="img" aria-label={`${id.replaceAll('-', ' ')} concept diagram`}>
+    {id === 'enterprise-knowledge-base' && <><path d="M25 35h230"/><rect x="10" y="20" width="70" height="30" rx="3"/><rect x="105" y="20" width="70" height="30" rx="3"/><rect x="200" y="20" width="70" height="30" rx="3"/><text x="17" y="40">Sources</text><text x="121" y="40">Wiki</text><text x="207" y="40">Evidence</text><text x="20" y="78">Proposed retrieval flow</text></>}
     {id === 'commerce-release' && <><path d="M25 35h230"/><rect x="10" y="20" width="70" height="30" rx="3"/><rect x="105" y="20" width="70" height="30" rx="3"/><rect x="200" y="20" width="70" height="30" rx="3"/><text x="18" y="40">Change</text><text x="115" y="40">Checks</text><text x="209" y="40">Review</text><text x="20" y="78">Reproduce → Fix → Verify</text></>}
     {id === 'quality-digital-twin' && <><path d="M30 38h220"/><circle cx="30" cy="38" r="9"/><circle cx="140" cy="38" r="9"/><circle cx="250" cy="38" r="9"/><text x="8" y="70">Baseline</text><text x="114" y="70">Events</text><text x="219" y="70">Fork</text></>}
     {id === 'user-story-evaluator' && <>
@@ -30,4 +39,4 @@ const { id } = Astro.props;
       <text x="8" y="92">Source</text>
     </>}
   </svg>
-</div>
+</Frame>

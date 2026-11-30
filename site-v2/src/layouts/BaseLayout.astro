@@ -3,6 +3,7 @@ import '@fontsource-variable/onest';
 import '@fontsource-variable/recursive/mono.css';
 import '../styles/global.css';
 import '../styles/terminal.css';
+import '../styles/terminal-workspace.css';
 import TerminalChrome from '../components/TerminalChrome.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -45,11 +46,15 @@ const route = Astro.url.pathname.replace(/\/$/, '') || '/';
     <meta property="og:image" content={new URL(image, Astro.site)} />
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={new URL(image, Astro.site)} />
     <title>{title}</title>
     <ClientRouter />
     <script>
       import '../scripts/organic-scroll';
       import '../scripts/theme';
+      import '../scripts/terminal-workspace';
     </script>
     <script is:inline>
       document.documentElement.classList.add('js');
@@ -66,7 +71,7 @@ const route = Astro.url.pathname.replace(/\/$/, '') || '/';
   <body data-route={route} data-tool={route.startsWith('/lab/') ? 'true' : undefined}>
     <a class="skip-link" href="#main-content">Skip to content</a>
     <Header current={current} />
-    <TerminalChrome title={title} />
+    <TerminalChrome />
     <main id="main-content">
       <slot />
     </main>

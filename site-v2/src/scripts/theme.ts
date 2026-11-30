@@ -1,7 +1,6 @@
 // Switching presentation never replaces the DOM or remounts a tool island.
 type Version = 'studio' | 'terminal';
 let version: Version = document.documentElement.dataset.theme === 'studio' ? 'studio' : 'terminal';
-let observer: IntersectionObserver | undefined;
 function apply() {
   document.documentElement.dataset.theme = version;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', version === 'terminal' ? '#090E14' : '#FAFBF8');
@@ -31,16 +30,5 @@ window.addEventListener('storage', event => {
 document.addEventListener('astro:before-swap', event => {
   (event as Event & { newDocument: Document }).newDocument.documentElement.dataset.theme = version;
 });
-function initialize() {
-  apply();
-  observer?.disconnect();
-  observer = new IntersectionObserver(entries => entries.forEach(entry => {
-    entry.target.classList.toggle('in-view', entry.isIntersecting);
-    if (entry.isIntersecting) entry.target.classList.add('revealed');
-  }), { threshold: 0.15 });
-  document.querySelectorAll('.terminal-cursor, .terminal-delivery').forEach(el => observer?.observe(el));
-}
-document.addEventListener('visibilitychange', () => { document.documentElement.classList.toggle('motion-paused', document.hidden); });
-document.addEventListener('astro:page-load', initialize);
-document.addEventListener('astro:before-swap', () => observer?.disconnect());
-initialize();
+document.addEventListener('astro:page-load', apply);
+apply();

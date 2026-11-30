@@ -1,7 +1,7 @@
 export const site = {
   name: "Douglas D'Avila",
-  role: 'Software Development Engineer in Test',
-  shortRole: 'SDET',
+  role: 'AI-driven solutions architect',
+  employer: 'Object Edge',
   email: 'douglas.odavila@gmail.com',
   location: 'Porto Alegre, Brazil',
   timezone: 'BRT / UTC-3',

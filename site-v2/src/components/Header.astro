@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import { navigation, site } from '../data/site';
 interface Props { current?: string }
 const { current = '' } = Astro.props;
@@ -9,4 +10,11 @@ const { current = '' } = Astro.props;
 <nav id="site-navigation" class="site-nav" aria-label="Primary navigation">
 {navigation.map(item => <a href={item.label === "Work" ? "/#work" : item.href} data-work-nav={item.label === 'Work' ? '' : undefined} data-section={item.label === "Work" ? "work" : undefined} aria-current={current === item.label.toLowerCase() ? (item.label === 'Work' ? 'location' : 'page') : undefined}>{item.label}</a>)}
 <a class="access-link" href="/login" data-astro-reload aria-current={current === 'login' ? 'page' : undefined}>Lab access</a>
-</nav><div class="version-switch" role="group" aria-label="Site version" hidden><button type="button" data-version="studio" aria-pressed="true">Studio</button><button type="button" data-version="terminal" aria-pressed="false">Terminal</button></div></header>
+</nav>
+<div class="terminal-only workspace-toolbar" aria-label="Workspace controls">
+  <button type="button" data-browse aria-controls="terminal-explorer" aria-expanded="false" hidden>Browse</button>
+  <button type="button" data-quick-open aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" hidden><Icon name="search" size={17}/><span class="quick-desktop-label">Quick Open</span><span class="quick-mobile-label">Search</span><kbd aria-hidden="true">Ctrl K</kbd></button>
+  <a href={site.resume} download>Résumé</a>
+  <a href={`mailto:${site.email}`}>Contact</a>
+</div>
+<div class="version-switch" role="group" aria-label="Site version" hidden><button type="button" data-version="studio" aria-pressed="true">Studio</button><button type="button" data-version="terminal" aria-pressed="false">Terminal</button></div></header>

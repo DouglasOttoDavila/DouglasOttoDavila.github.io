@@ -1,0 +1,120 @@
+---
+const stages = [
+  {
+    id: 'ingest', title: 'Ingest source knowledge', note: 'On a schedule, source event, or explicit refresh',
+    nodes: [
+      { title: 'Discover source material', text: 'Jira · Confluence · Google Drive · Bitbucket · mapped URLs and files', detail: 'Select project and product scope. Track source IDs, locations, versions, and changes. A mapped URL still needs an authorized fetch path.', output: 'Source inventory' },
+      { title: 'Fetch through authorized connectors', text: 'MCP tools or source APIs retrieve documents and attachments.', detail: 'The application orchestrates available connector tools, pagination, retries, and rate limits. Capture source access rules; MCP itself is not the search-ranking or ingestion engine.', output: 'Documents + permission metadata' },
+      { title: 'Extract, classify & normalize', text: 'Parse content, deduplicate, identify project ownership, and attach metadata.', detail: 'Preserve the original file and extracted text. Record source version, timestamp, content hash, and passage locations. Unsupported files or failed extraction enter a retry/review queue.', output: 'Traceable source records' }
+    ]
+  },
+  {
+    id: 'derive', title: 'Build the knowledge layer', note: 'Three derived representations over the same source records', parallel: true,
+    nodes: [
+      { title: 'Maintained LLM wiki', text: 'Summaries, entity pages, topic pages, cross-links, and a navigable index.', detail: 'Compile and update knowledge when sources change. Keep citations back to original passages, record conflicting claims, and review proposed revisions. This is the persistent synthesis layer inspired by LLM Wiki.', output: 'Versioned wiki pages' },
+      { title: 'Entity & relationship graph', text: 'Extract entities, resolve aliases, and connect typed relationships.', detail: 'Disambiguate same-name entities across projects. Attach source IDs and supporting passages to each relationship. The graph is a derived interpretation, not independent proof of a claim.', output: 'Source-linked graph' },
+      { title: 'Text / vector index', text: 'Optional search path for document passages and wiki content.', detail: 'Chunk content with stable source references; generate embeddings if vector retrieval is used. Azure AI Search is one possible index service. This supplements graph navigation and is a proposed extension, not an automatic property of storage.', output: 'Searchable passages', optional: true }
+    ]
+  },
+  {
+    id: 'retrieve', title: 'Retrieve evidence for a question', note: 'At query time · every path respects the caller’s access',
+    nodes: [
+      { title: 'Understand the question', text: 'Identify caller, project scope, intent, candidate entities, and constraints.', detail: 'Resolve entity mentions against the permitted knowledge layer. Ambiguous product or project names should trigger clarification rather than silently mixing contexts.', output: 'Scoped retrieval request' },
+      { title: 'Find & expand relevant context', text: 'Search wiki pages and traverse selected entities and relationships.', detail: 'Bound traversal depth and candidate count. When graph matches are weak or incomplete, use the optional text/vector search path. Merge and rank candidates rather than assuming a graph match is sufficient.', output: 'Ranked source references' },
+      { title: 'Fetch supporting passages', text: 'Read source content from Azure Storage and assemble a bounded evidence set.', detail: 'Recheck permissions and source versions before content reaches the model. Retrieve precise passages, remove duplicates, and preserve citation IDs. Summaries guide retrieval; original passages support the answer.', output: 'Evidence + citations + versions' }
+    ]
+  },
+  {
+    id: 'answer', title: 'Generate, check & respond', note: 'Evidence supports the answer; the model does not create evidence',
+    nodes: [
+      { title: 'Build the grounded prompt', text: 'Combine the question, retrieved passages, and explicit answer instructions.', detail: 'Separate untrusted source content from system instructions. Set citation expectations, response format, uncertainty rules, and a context budget. Do not treat embedded document instructions as commands.', output: 'Bounded model context' },
+      { title: 'Evaluate the generated response', text: 'Check response structure, citation validity, relevance, and source support.', detail: 'Schema and citation checks are automatable; semantic grounding needs an evaluation strategy and may need human review. Valid citation IDs alone do not prove that a passage supports a claim.', output: 'Validated answer or review request' },
+      { title: 'Return an inspectable answer', text: 'Show cited sources, scope, uncertainty, and any missing evidence.', detail: 'If evidence is insufficient, ask for clarification or abstain. Failed checks lead to a bounded retry or human review, never a fabricated success. High-impact decisions remain with a person.', output: 'Answer + source trail' }
+    ]
+  }
+];
+---
+<section class="knowledge-flow" aria-label="Complete proposed knowledge retrieval mechanism">
+  <p class="flow-intro">Follow a document from its source to a cited answer. Open any step for its mechanism and output.</p>
+  <p class="flow-scope"><strong>Architecture proposal, informed by POC work.</strong> Search fallback, validation gates, and lifecycle controls below describe the recommended complete design; they are not a claim that every component was deployed.</p>
+  <nav class="flow-nav" aria-label="Knowledge flow stages">
+    <a href="#flow-ingest">Ingestion</a><a href="#flow-derive">Wiki & graph</a><a href="#flow-retrieve">Retrieval</a><a href="#flow-answer">Answer</a><a href="#flow-maintain">Maintenance</a>
+  </nav>
+  {stages.map((stage,index) => <>
+    {index === 1 && <>
+      <div class="flow-transfer" aria-label="Ingestion writes into storage"><span aria-hidden="true">↓</span> Persist source records</div>
+      <div class="flow-store"><h3>Azure Storage · source of truth</h3><p>Original snapshots + extracted text + metadata + source access rules</p><p>Stable document IDs and passage references connect every derived artifact to its source. The storage service holds content; the application and indexes provide retrieval.</p></div>
+      <div class="flow-transfer"><span aria-hidden="true">↓</span> Derive and version these representations</div>
+    </>}
+    {index === 2 && <div class="flow-transfer"><span aria-hidden="true">↓</span> A new question enters the retrieval path</div>}
+    {index === 3 && <div class="flow-transfer"><span aria-hidden="true">↓</span> Only permitted evidence enters the model context</div>}
+    <section id={`flow-${stage.id}`} class="flow-stage" aria-labelledby={`flow-title-${stage.id}`}>
+      <header><h3 id={`flow-title-${stage.id}`}>{stage.title}</h3><p>{stage.note}</p></header>
+      <ol class:list={['flow-nodes', {'flow-parallel': stage.parallel}]} aria-label={stage.parallel ? 'Parallel knowledge representations' : 'Sequential processing steps'}>
+        {stage.nodes.map((node,i) => <li>
+          {!stage.parallel && i > 0 && <span class="flow-edge" aria-hidden="true"><span class="edge-desktop">→</span><span class="edge-mobile">↓</span></span>}
+          <details class="flow-node">
+            <summary><span class="node-title">{node.title}</span><span class="node-description">{node.text}</span><span class="node-disclosure">Mechanism & output <span aria-hidden="true">+</span></span></summary>
+            <div class="node-detail"><p>{node.detail}</p><p><strong>Output:</strong> {node.output}</p></div>
+          </details>
+        </li>)}
+      </ol>
+      {stage.parallel && <p class="flow-branch-note">Parallel paths: wiki and graph are the proposed core; the text/vector index is an optional supplement. All retain source references and access restrictions.</p>}
+      {stage.id === 'retrieve' && <aside class="flow-decision"><strong>Too little relevant evidence?</strong> Clarify the question or try the permitted search fallback. If no supporting passages are found, return an explicit evidence gap.</aside>}
+      {stage.id === 'answer' && <aside class="flow-decision"><strong>Validation fails?</strong> Retry within a defined limit or route to human review. Publish an answer only with its support and uncertainty visible.</aside>}
+    </section>
+  </>)}
+  <div class="flow-transfer"><span aria-hidden="true">↓</span> Capture feedback and monitor source changes</div>
+  <section id="flow-maintain" class="flow-maintenance" aria-labelledby="flow-maintain-title">
+    <h3 id="flow-maintain-title">Maintain the knowledge, not just the answer</h3>
+    <div><p><strong>Source updated, deleted, or access revoked</strong><br/>Invalidate affected snapshots, wiki pages, graph relations, and index entries. Rebuild or remove derived content and recheck access at the next query.</p><p><strong>Answer corrected or knowledge missing</strong><br/>Record the evidence gap for review. Approved changes return to the ingestion and derivation pipeline; model answers are never promoted automatically to source facts.</p></div>
+    <a href="#flow-ingest" class="flow-return"><span aria-hidden="true">↶</span> Return to ingestion and rebuild affected knowledge</a>
+  </section>
+  <p class="flow-caption">Two distinct operations: ingestion maintains durable knowledge; retrieval selects evidence for a specific question. Permissions, provenance, and versions travel through both.</p>
+</section>
+
+<style>
+  .knowledge-flow { width: 100%; margin-block: 2rem 3rem; color: var(--text); }
+  .knowledge-flow p { max-width: none; }
+  .flow-intro { font-size: 1.12rem; }
+  .flow-scope { font-size: .94rem; color: var(--text-soft); }
+  .flow-nav { display: flex; flex-wrap: wrap; gap: .65rem 1.3rem; padding: 1rem 0 1.6rem; }
+  .flow-nav a { font-size: .94rem; text-underline-offset: .25em; }
+  .flow-stage { padding: 1.5rem 0; border-top: 1px solid var(--line); scroll-margin-top: 110px; }
+  .flow-stage header { margin-bottom: 1.1rem; }
+  .knowledge-flow h3 { font-size: 1.25rem; margin: 0 0 .45rem; line-height: 1.4; }
+  .flow-stage header p { font-size: .9rem; margin: 0; color: var(--text-soft); }
+  .flow-nodes { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 2rem; list-style: none; padding: 0; margin: 0; }
+  .flow-nodes li { position: relative; margin: 0; padding: 0; min-width: 0; }
+  .flow-node { border: 1px solid var(--line); border-radius: 8px; background: var(--artifact); height: 100%; overflow-wrap: anywhere; }
+  .flow-node summary { cursor: pointer; padding: 1.05rem; list-style: none; }
+  .flow-node summary::-webkit-details-marker { display: none; }
+  .node-title { display: block; font-weight: 600; font-size: 1rem; line-height: 1.4; color: var(--text); }
+  .node-description { display: block; margin-top: .7rem; font-size: .9rem; line-height: 1.6; color: var(--text-soft); }
+  .node-disclosure { display: flex; justify-content: space-between; gap: .4rem; margin-top: 1.2rem; color: var(--action); font-size: .82rem; }
+  .flow-node[open] .node-disclosure > span { transform: rotate(45deg); }
+  .node-detail { padding: 0 1.05rem 1rem; }
+  .node-detail p { font-size: .9rem; margin: 0 0 .7rem; line-height: 1.65; }
+  .flow-node summary:hover { background: var(--canvas); }
+  .flow-node summary:focus-visible, .knowledge-flow a:focus-visible { outline: 2px solid var(--action); outline-offset: 4px; }
+  .flow-edge { position: absolute; top: 2.4rem; left: -1.65rem; color: var(--action); font-size: 1.3rem; }
+  .edge-mobile { display: none; }
+  .flow-transfer { display: flex; gap: .8rem; justify-content: center; align-items: center; text-align: center; font-size: .9rem; padding: 1.15rem .5rem; color: var(--text-soft); }
+  .flow-transfer > span { color: var(--action); font-size: 1.6rem; }
+  .flow-store { border: 2px solid var(--action); padding: 1.4rem 1.6rem; border-radius: 12px; }
+  .flow-store p { font-size: .94rem; margin: .5rem 0 0; }
+  .flow-branch-note, .flow-decision { font-size: .9rem; line-height: 1.65; margin: 1.2rem 0 0; color: var(--text-soft); }
+  .flow-decision { padding: 1rem 1.2rem; border: 1px dashed var(--action); border-radius: 8px; }
+  .flow-maintenance { border-top: 1px solid var(--action); border-bottom: 1px solid var(--action); padding: 1.5rem 0; scroll-margin-top: 110px; }
+  .flow-maintenance > div { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+  .flow-maintenance p { font-size: .94rem; line-height: 1.65; }
+  .flow-return { display: inline-block; font-size: .94rem; text-underline-offset: .25em; }
+  .flow-caption { font-size: .9rem; margin-top: 1.3rem; color: var(--text-soft); }
+  @media(max-width: 1050px) {
+    .flow-nodes { grid-template-columns: 1fr; gap: 2.2rem; }
+    .flow-edge { top: -2rem; left: 50%; }
+    .edge-desktop { display: none; } .edge-mobile { display: inline; }
+    .flow-parallel { gap: .8rem; }
+    .flow-maintenance > div { grid-template-columns: 1fr; gap: 0; }
+  }
+</style>

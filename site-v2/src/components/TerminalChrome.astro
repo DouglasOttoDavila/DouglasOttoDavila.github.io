@@ -1,28 +1,75 @@
 ---
+import { getCollection } from 'astro:content';
 import Icon from './Icon.astro';
 import { site } from '../data/site';
-interface Props { title: string }
+import { labAccess, overviewDocuments, projectPriority } from '../data/portfolio';
+
 const route = Astro.url.pathname.replace(/\/$/, '') || '/';
-const entries = [
-  { href: '/', label: 'overview.md', icon: 'article' },
-  { href: '/work', label: 'work/', icon: 'briefcase' },
-  { href: '/experience', label: 'experience.md', icon: 'article' },
-  { href: '/writing', label: 'writing/', icon: 'article' },
-  { href: '/lab', label: 'lab/', icon: 'experiment' },
-  { href: '/about', label: 'about.md', icon: 'article' },
-] as const;
-const active = (href: string) => href === '/' ? route === '/' : route === href || route.startsWith(href + '/');
+const projects = (await getCollection('projects')).sort((a,b) => projectPriority(a.id) - projectPriority(b.id) || a.data.title.localeCompare(b.data.title));
+const projectLinks = projects.map(project => ({ href: `/work/${project.id}`, label: project.data.title, file: `${project.id}.md`, icon: 'article' as const, group: 'Work', keywords: [project.data.description, ...project.data.skills].join(' ') }));
+const labLinks = projects.flatMap(project => project.data.labUrl ? [{
+  href: project.data.labUrl, label: project.data.title, file: project.data.labUrl.split('/').at(-1)!,
+  icon: 'experiment' as const, group: 'Lab', keywords: `${project.data.skills.join(' ')} ${labAccess[project.data.labUrl as keyof typeof labAccess] ?? ''}`
+}] : []);
+const commands = [
+  ...overviewDocuments.map(item => ({ ...item, group: 'Portfolio', keywords: '' })),
+  ...projectLinks, ...labLinks,
+  { href: site.resume, label: 'Download résumé', file: 'résumé.pdf', group: 'Action', icon: 'article' as const, keywords: 'resume cv pdf' },
+  { href: `mailto:${site.email}`, label: 'Email Douglas', file: 'Email', group: 'Action', icon: 'mail' as const, keywords: 'contact' }
+];
+const active = (href: string) => route === href || (href === '/lab/context-graph' && route.startsWith(href + '/'));
 const parts = route.split('/').filter(Boolean);
-const filename = route === '/' ? 'overview.md' : (parts.at(-1) || '404') + '.md';
+const document = commands.find(item => item.href === route);
+const filename = document?.file ?? (parts.at(-1) || '404');
 ---
-<aside class="terminal-only terminal-explorer" aria-label="Portfolio explorer">
-  <p class="explorer-label">Portfolio</p>
-  <nav aria-label="Portfolio files">{entries.map(item => <a href={item.href} aria-current={active(item.href) ? 'page' : undefined} title={item.label}><Icon name={item.icon} size={21}/><span>{item.label}</span></a>)}</nav>
-  <a class="explorer-access" href="/login" data-astro-reload title="Lab access"><Icon name="shield" size={21}/><span>Lab access</span></a>
-  <p class="explorer-location"><Icon name="location" size={18}/><span>{site.location}</span></p>
+<aside id="terminal-explorer" class="terminal-only terminal-explorer" aria-label="Portfolio explorer">
+  <p class="explorer-label">Explorer</p>
+  <nav aria-label="Portfolio files">
+    {overviewDocuments.map(item => {
+      const children = item.href === '/work' ? projectLinks : item.href === '/lab' ? labLinks : [];
+      return children.length ? (
+        <div class="explorer-folder">
+          <div class="explorer-folder-row">
+            <a href={item.href} aria-current={route === item.href ? 'page' : undefined} data-section-active={route.startsWith(item.href + '/') || undefined} aria-label={item.label} title={item.label}><Icon name={item.icon} size={18}/><span>{item.file}</span></a>
+            <button type="button" class="explorer-disclosure" data-explorer-folder={item.label} aria-label={`${item.label} files`} aria-controls={`folder-${item.label}`} aria-expanded={route === item.href || route.startsWith(item.href + '/')} hidden><span aria-hidden="true">›</span></button>
+          </div>
+          <div class="explorer-children" id={`folder-${item.label}`} data-explorer-children><div class="explorer-child-list">
+            {children.map(child => <a href={child.href} aria-current={route === child.href ? 'page' : active(child.href) ? 'location' : undefined} title={child.label} data-astro-reload={item.href === '/lab' || undefined}><span>{child.label}</span></a>)}
+          </div></div>
+        </div>
+      ) : <a href={item.href} aria-current={route === item.href ? 'page' : undefined} aria-label={item.label} title={item.label}><Icon name={item.icon} size={18}/><span>{item.file}</span></a>;
+    })}
+  </nav>
+  <div class="explorer-actions">
+    <a href={site.resume} download title="Résumé"><Icon name="article" size={18}/><span>Résumé</span></a>
+    <a href={`mailto:${site.email}`} title="Contact"><Icon name="mail" size={18}/><span>Contact</span></a>
+    <a href="/login" data-astro-reload title="Lab access"><Icon name="shield" size={18}/><span>Lab access</span></a>
+  </div>
+  <div class="version-switch workspace-appearance" role="group" aria-label="Site version" hidden>
+    <button type="button" data-version="studio" aria-pressed="false">Studio</button>
+    <button type="button" data-version="terminal" aria-pressed="true">Terminal</button>
+  </div>
 </aside>
-<div class="terminal-only terminal-document" aria-label="Current document">
-  <div class="document-tab"><Icon name="article" size={20}/><span>{filename}</span></div>
-  <nav class="document-breadcrumb" aria-label="Breadcrumb"><a href="/">douglas</a><span aria-hidden="true">/</span><a href="/">portfolio</a>{parts.map((part, i) => <><span aria-hidden="true">/</span>{i < parts.length - 1 && part !== 'auth' ? <a href={'/' + parts.slice(0, i + 1).join('/')}>{part}</a> : <span aria-current={i === parts.length - 1 ? "page" : undefined}>{part}</span>}</>)}{parts.length === 0 && <><span aria-hidden="true">/</span><span aria-current="page">overview</span></>}</nav>
+<div class="terminal-only terminal-document" data-document-route={route} data-document-file={document?.group !== 'Lab' ? document?.file : undefined} data-document-label={document?.label}>
+  <nav class="document-tabs" aria-label="Open documents" data-document-tabs>
+    <span class="document-tab"><Icon name="article" size={15}/><span>{filename}</span></span>
+  </nav>
+  <nav class="document-breadcrumb" aria-label="Breadcrumb">
+    <a href="/">portfolio</a>
+    {parts.map((part, i) => <><span aria-hidden="true">/</span>{i < parts.length - 1 && part !== 'auth' ? <a href={'/' + parts.slice(0, i + 1).join('/')} data-astro-reload={i > 0 && parts[0] === 'lab' || undefined}>{part}</a> : <span aria-current={i === parts.length - 1 ? 'page' : undefined}>{part}</span>}</>)}
+    {parts.length === 0 && <><span aria-hidden="true">/</span><span aria-current="page">overview</span></>}
+  </nav>
 </div>
-<div class="terminal-only terminal-status"><span><Icon name="article" size={16}/>{route === '/' ? 'portfolio / overview' : 'portfolio' + route.replaceAll('/', ' / ')}</span><span>SDET · Quality engineering</span></div>
+<dialog class="terminal-search" aria-labelledby="quick-open-title" data-quick-dialog>
+  <div class="quick-open-heading"><h2 id="quick-open-title">Quick Open</h2><form method="dialog"><button type="submit" aria-label="Close Quick Open">Esc <span aria-hidden="true">×</span></button></form></div>
+  <label class="sr-only" for="quick-open-input">Search portfolio files</label>
+  <input id="quick-open-input" type="search" placeholder="Search projects, skills, and pages…" autocomplete="off" spellcheck="false" autofocus />
+  <p class="sr-only" role="status" data-quick-count></p>
+  <p class="quick-empty" data-quick-empty hidden>No matches. Try a project name or skill.</p>
+  <ul aria-label="Matching documents">
+    {commands.map(command => <li data-quick-result data-keywords={command.keywords}><a href={command.href} download={command.href === site.resume || undefined} data-astro-reload={command.group === 'Lab' || undefined}>
+      <Icon name={command.icon} size={17}/><span>{command.label}</span><small>{command.group}</small>
+    </a></li>)}
+  </ul>
+</dialog>
+<div class="terminal-only terminal-status"><span><Icon name="article" size={16}/>{route === '/' ? 'portfolio / overview' : 'portfolio' + route.replaceAll('/', ' / ')}</span><span>Object Edge · AI-driven software delivery</span></div>

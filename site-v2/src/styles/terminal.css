@@ -27,7 +27,7 @@ html[data-theme="terminal"] .brand-prompt { color: var(--action); font-size: 25p
 html[data-theme="terminal"] .site-nav { font-family: var(--font-technical); font-size: 13px; }
 html[data-theme="terminal"] .site-nav .access-link { display: none; }
 html[data-theme="terminal"] .version-switch { font-family: var(--font-technical); }
-html[data-theme="terminal"] :is(.brand, .site-nav, .version-switch, .terminal-explorer, .terminal-document, .terminal-status, .terminal-command, .section-context, .delivery-label, .terminal-outline, .button, .text-link, .back-link, .skills-line, .status-badge, .lab-tag) { font-variation-settings: 'MONO' 1; }
+html[data-theme="terminal"] :is(.brand, .site-nav, .version-switch, .terminal-explorer, .terminal-document, .terminal-status, .section-context, .terminal-outline, .button, .text-link, .back-link, .skills-line, .status-badge, .lab-tag) { font-variation-settings: 'MONO' 1; }
 html[data-theme="terminal"] .site-nav { font-size: 14px; }
 html[data-theme="terminal"] .version-switch button[aria-pressed="true"] { background: #102632; box-shadow: inset 0 0 0 1px var(--action); }
 html[data-theme="terminal"] .terminal-explorer { position: fixed; top: var(--header-height); bottom: 40px; width: var(--explorer-width); border-right: 1px solid var(--line); padding: 24px 12px; z-index: 10; background: var(--canvas); overflow-y: auto; font-family: var(--font-technical); font-size: 13px; }
@@ -37,8 +37,6 @@ html[data-theme="terminal"] .terminal-explorer { position: fixed; top: var(--hea
 .terminal-explorer a:hover { background: var(--artifact); color: var(--text); text-decoration: none; }
 .terminal-explorer a[aria-current] { background: #112a38; color: var(--action); box-shadow: inset 1px 0 var(--action); }
 .terminal-explorer svg { flex-shrink: 0; }
-.explorer-access { margin-top: 24px; }
-.explorer-location { display: flex; align-items: center; gap: 10px; margin-top: 60px; padding-inline: 12px; font-size: 12px; color: var(--text-soft); }
 html[data-theme="terminal"] :is(main, .terminal-document, .site-footer) { margin-left: var(--explorer-width); }
 html[data-theme="terminal"] .site-footer { width: auto; max-width: none; margin-right: 0; padding: 24px var(--gutter) 64px; }
 .terminal-document { border-bottom: 1px solid var(--line); font: 13px/1.5 var(--font-technical); }
@@ -62,21 +60,6 @@ html[data-theme="terminal"] .hero { grid-template-columns: minmax(0, 1.45fr) min
 html[data-theme="terminal"] .hero .workflow { display: none; }
 html[data-theme="terminal"] .hero h1 { font-size: clamp(36px, 4.3vw, 64px); max-width: 20ch; margin-block: 14px 20px; }
 html[data-theme="terminal"] .hero-role { font-family: var(--font-technical); font-size: 14px; color: var(--text-soft); }
-.terminal-intro { color: var(--text-soft); margin-bottom: 8px; }
-.terminal-command { font: 14px var(--font-technical); color: var(--action); margin-bottom: 20px; }
-.terminal-cursor { display: inline-block; margin-right: 8px; opacity: 1; }
-html[data-theme="terminal"] .terminal-cursor.in-view { animation: cli-cursor 1100ms steps(1,end) infinite; }
-@keyframes cli-cursor { 0%, 49% { opacity: 1; } 50%, 100% { opacity: .15; } }
-html.motion-paused .terminal-cursor { animation-play-state: paused !important; }
-.terminal-delivery { border: 1px solid var(--line); padding: 24px; border-radius: 6px; }
-.delivery-label { display: flex; justify-content: space-between; color: var(--text-soft); text-transform: uppercase; font: 13px var(--font-technical); margin-bottom: 28px; }
-.terminal-delivery ol { list-style: none; padding: 0; margin: 0; }
-.terminal-delivery li { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 18px; position: relative; padding-bottom: 30px; align-items: center; }
-.terminal-delivery li:last-child { padding-bottom: 0; }
-.terminal-delivery li:not(:last-child)::after { content: ''; position: absolute; top: 52px; bottom: 0; left: 25px; width: 1px; background: var(--action); }
-.delivery-node { width: 52px; height: 52px; display: grid; place-items: center; color: var(--action); border: 1px solid var(--action); border-radius: 50%; }
-html[data-theme="terminal"] .terminal-delivery h2 { font-size: 17px; margin: 0 0 6px; }
-.terminal-delivery li p { font-size: 13px; line-height: 1.5; color: var(--text-soft); }
 html[data-theme="terminal"] .selected-work { padding-block: 28px 40px; }
 html[data-theme="terminal"] .selected-work > .section-heading h2 { font-size: 30px; }
 .terminal-project-list { list-style: none; padding: 0; margin: 0; }
@@ -151,11 +134,11 @@ html[data-theme="terminal"] .catalog-access { display: flex; flex-wrap: wrap; al
 html[data-theme="terminal"] .catalog-access p { margin: 0; }
 html[data-theme="terminal"] .experiment .project-preview { min-height: 200px; }
 html[data-theme="terminal"] .case-study { position: relative; }
-html[data-theme="terminal"] .case-study-hero { padding-block: 28px; padding-right: 300px; }
+html[data-theme="terminal"] :is(.case-study-hero, .case-study-body) { max-width: none; padding-right: 300px; }
+html[data-theme="terminal"] .case-study-hero { padding-block: 28px; }
 html[data-theme="terminal"] .case-study-title { margin-top: 16px; }
 html[data-theme="terminal"] .case-study-title h1 { font-size: clamp(34px, 3.5vw, 52px); }
 html[data-theme="terminal"] .case-study-status { margin-top: 16px; }
-html[data-theme="terminal"] .case-study-body { max-width: none; padding-right: 300px; }
 .case-outline { position: absolute; top: 40px; right: var(--gutter); width: 250px; }
 .case-preview { margin: 12px 0 32px; }
 .case-demo-note { margin-top: 20px; padding: 18px; border: 1px solid var(--line); color: var(--text-soft); }
@@ -167,7 +150,7 @@ html[data-theme="terminal"] .not-found h1, html[data-theme="terminal"] .not-foun
 
 /* Operational views inherit tokens, with room reserved for actual controls. */
 html[data-theme="terminal"] body[data-tool="true"] { --explorer-width: 68px; }
-html[data-theme="terminal"] body[data-tool="true"] .terminal-explorer :is(a span, .explorer-label, .explorer-location span) { display: none; }
+html[data-theme="terminal"] body[data-tool="true"] .terminal-explorer :is(a span, .explorer-label) { display: none; }
 html[data-theme="terminal"] body[data-tool="true"] .terminal-explorer { padding-inline: 8px; }
 html[data-theme="terminal"] body[data-tool="true"] .terminal-explorer a { justify-content: center; padding-inline: 4px; }
 html[data-theme="terminal"] .lab-shell { padding-top: 28px; }
@@ -211,10 +194,8 @@ html[data-theme="terminal"] .lab-shell .lab-access { border: 1px solid var(--lin
 html[data-theme="terminal"] .graph-node.is-selected circle { stroke: var(--action); stroke-width: 3px; }
 html[data-theme="terminal"] .graph-inspector { border-color: var(--line); }
 @media (prefers-reduced-motion: no-preference) {
-  html[data-theme="terminal"] .terminal-delivery.revealed li:not(:last-child)::after { animation: connector-reveal 450ms ease-out both; transform-origin: top; }
   html[data-theme="terminal"] .career-content details[open] > :not(summary) { animation: terminal-reveal 180ms ease-out; }
   html[data-theme="terminal"] meter::-webkit-meter-optimum-value { transition: width 180ms ease-out; }
-  @keyframes connector-reveal { from { transform: scaleY(0); } to { transform: scaleY(1); } }
   @keyframes terminal-reveal { from { opacity: .3; } to { opacity: 1; } }
 }
 html[data-theme="terminal"] :is(.button, .version-switch button, .terminal-explorer a, .writing-filters button) { transition: background-color 180ms, color 180ms, border-color 150ms; }
@@ -224,7 +205,7 @@ html[data-theme="terminal"] :is(.button, .version-switch button, .terminal-explo
   .site-nav { gap: 14px; }
   :root[data-theme="terminal"] { --explorer-width: 68px; --gutter: 24px; }
   html[data-theme="terminal"] .terminal-explorer { padding-inline: 8px; }
-  html[data-theme="terminal"] .terminal-explorer :is(a span, .explorer-label, .explorer-location span) { display: none; }
+  html[data-theme="terminal"] .terminal-explorer :is(a span, .explorer-label) { display: none; }
   html[data-theme="terminal"] .terminal-explorer a { justify-content: center; padding-inline: 4px; }
   html[data-theme="terminal"] .site-header { gap: 14px; }
   html[data-theme="terminal"] .hero { gap: 24px; grid-template-columns: minmax(0, 1.2fr) minmax(280px, 1fr); }
@@ -253,7 +234,6 @@ html[data-theme="terminal"] :is(.button, .version-switch button, .terminal-explo
   html[data-theme="terminal"] .site-nav .access-link { display: flex; }
   html[data-theme="terminal"] .hero { grid-template-columns: 1fr; gap: 28px; padding-block: 28px; }
   html[data-theme="terminal"] .hero h1 { font-size: clamp(34px, 7vw, 48px); }
-  html[data-theme="terminal"] .terminal-delivery { max-width: none; }
   html[data-theme="terminal"] :is(.overview-rows > section, .about-hero, .project-index-row, .tool-workspace) { grid-template-columns: 1fr; }
   html[data-theme="terminal"] .access-page { grid-template-columns: 1fr; }
   html[data-theme="terminal"] .access-login { margin-bottom: 0; }

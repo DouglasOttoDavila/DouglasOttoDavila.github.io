@@ -32,7 +32,7 @@ for (const width of [1440, 390])
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto("/lab");
-    await page.locator('a[href="/lab/quality-digital-twin"]').click();
+    await page.locator('main a[href="/lab/quality-digital-twin"]').click();
     await expect(
       page.getByRole("slider", { name: "Replay position" }),
     ).toHaveValue("0");

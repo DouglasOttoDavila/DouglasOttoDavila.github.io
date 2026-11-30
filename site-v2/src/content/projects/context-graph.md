@@ -5,7 +5,7 @@ kind: experiment
 status: prototype
 year: 2026
 featured: true
-skills: [D3, Knowledge graphs, Context engineering, AI assistants]
+skills: [Prompt engineering, Context engineering, Knowledge graphs, AI assistants]
 signal: violet
 labUrl: /lab/context-graph
 ---
@@ -21,3 +21,7 @@ The graph lets a visitor traverse relationships and assemble relevant context be
 ## Current status
 
 The interactive graph, entity details, and assistant workflow are available as a portfolio prototype.
+
+## Prompt engineering evidence
+
+System and user prompt templates receive the graph schema, current view, question, conversation history, and graph context. This makes the assistant's input explicit and inspectable. It demonstrates context assembly and prompt engineering; this graph prototype does not by itself demonstrate embedding-based retrieval or a RAG evaluation benchmark.

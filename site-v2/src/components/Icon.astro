@@ -1,10 +1,11 @@
 ---
 interface Props {
-  name: 'target' | 'nodes' | 'shield' | 'arrow' | 'briefcase' | 'article' | 'experiment' | 'location' | 'mail' | 'external';
+  name: 'target' | 'nodes' | 'shield' | 'arrow' | 'briefcase' | 'article' | 'experiment' | 'location' | 'mail' | 'external' | 'search';
   size?: number;
 }
 const { name, size = 24 } = Astro.props;
 const paths = {
+  search: '<circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4.5 4.5"/>',
   target: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2V5M12 19v3M2 12h3M19 12h3"/>',
   nodes: '<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="8" cy="18" r="2.5"/><path d="M8.4 6.6l7.2.8M7.1 8.3l.7 7.2M10.2 16.9l5.8-6.8"/>',
   shield: '<path d="M12 3l7 3v5c0 4.6-2.8 8-7 10-4.2-2-7-5.4-7-10V6l7-3z"/><path d="M9 12l2 2 4-5"/>',

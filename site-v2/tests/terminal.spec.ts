@@ -1,10 +1,15 @@
 import { test, expect } from '@playwright/test';
+import { readdirSync } from 'node:fs';
 import { setup } from './terminal-fixture';
+import { labAccess, overviewDocuments, systemRoutes } from '../src/data/portfolio';
 
-const routes = ['/', '/work', '/experience', '/writing', '/about', '/lab',
-  '/work/user-story-evaluator', '/work/context-graph', '/work/neural-test-signal-classifier', '/work/ai-document-generator',
-  '/lab/user-story-analyzer', '/lab/context-graph', '/lab/context-graph/entity?entity=missing',
-  '/lab/neural-test-signal-classifier', '/login', '/settings', '/auth/callback', '/404.html'];
+const routes = [
+  ...overviewDocuments.map(item => item.href),
+  ...readdirSync(new URL('../src/content/projects/', import.meta.url))
+    .filter(file => /\.mdx?$/.test(file)).map(file => '/work/' + file.replace(/\.mdx?$/, '')),
+  ...Object.keys(labAccess).map(route => route.endsWith('/entity') ? route + '?entity=missing' : route),
+  ...systemRoutes
+];
 
 test('version persists through client navigation, reload and return to Studio', async ({ page }) => {
   await setup(page, { signedIn: false });
@@ -12,7 +17,7 @@ test('version persists through client navigation, reload and return to Studio', 
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'terminal');
   await page.getByRole('button', { name: 'Terminal', exact: true }).click();
   await expect(page.locator('.terminal-explorer')).toBeVisible();
-  await page.locator('.site-nav').getByRole('link', { name: 'Work', exact: true }).click();
+  await page.locator('.terminal-explorer').getByRole('link', { name: 'Work', exact: true }).click();
   await expect(page).toHaveURL(/\/work\/?$/);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'terminal');
   await expect(page.locator('.terminal-explorer [aria-current]')).toHaveText('work/');
@@ -37,7 +42,7 @@ for (const width of [320, 390, 768, 1280, 1536]) {
     for (const route of routes) {
       await page.goto(route);
       await expect(page.locator('main h1').first()).toBeVisible();
-      await expect(page.getByRole('button', { name: 'Terminal', exact: true })).toBeVisible();
+      await expect(page.getByRole('button', { name: /^(Quick Open|Search)$/ })).toBeVisible();
       if (route === '/lab/context-graph') await expect(page.locator('.graph-node').first()).toBeVisible();
       if (route === '/lab/user-story-analyzer') await expect(page.getByLabel('User story and acceptance criteria')).toBeVisible();
       if (route === '/lab/neural-test-signal-classifier') await expect(page.getByLabel('Failure category')).toBeVisible();
@@ -118,8 +123,11 @@ test('storage unavailable and reduced motion remain usable', async ({ page }) =>
   });
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'terminal');
-  expect(await page.locator('.terminal-cursor').evaluate(el => getComputedStyle(el).animationName)).toBe('none');
-  await page.locator('.site-nav').getByRole('link', { name: 'About', exact: true }).click();
+  const trace = page.getByRole('region', { name: 'Can this order be confirmed?' });
+  await trace.getByRole('button', { name: 'Coverage' }).click();
+  await expect(trace.locator('#trace-stage-1')).toBeVisible();
+  await expect(trace.locator('#trace-stage-1')).toHaveCSS('animation-name', 'none');
+  await page.locator('.terminal-explorer').getByRole('link', { name: 'About', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'terminal');
 });
 
@@ -155,3 +163,137 @@ test('Terminal sign-in view resolves without an account', async ({ page }) => {
   await expect(page.getByRole('button', { name: /Google/ })).toBeVisible();
   await page.screenshot({ path: 'test-results/terminal-sign-in.png' });
 });
+
+test('Quick Open searches skills, supports keyboard navigation, and restores focus', async ({ page }) => {
+  await setup(page, { signedIn: false });
+  await page.goto('/');
+  const trigger = page.getByRole('button', { name: 'Quick Open', exact: true });
+  await trigger.focus();
+  await page.keyboard.press('Control+k');
+  const dialog = page.getByRole('dialog', { name: 'Quick Open' });
+  const search = dialog.getByRole('searchbox');
+  await expect(search).toBeFocused();
+  await search.fill('no such portfolio file');
+  await expect(dialog.getByText('No matches. Try a project name or skill.')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+
+  await trigger.click();
+  await search.fill('retrieval');
+  const result = dialog.getByRole('link', { name: /Enterprise Knowledge Base/ });
+  await expect(result).toBeVisible();
+  await search.fill('enterprise knowledge base');
+  await page.keyboard.press('ArrowDown');
+  await expect(result).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/work\/enterprise-knowledge-base\/?$/);
+  await expect(page.getByRole('heading', { name: 'Enterprise Knowledge Base' })).toBeVisible();
+  await expect(page.locator('body')).not.toHaveAttribute('data-pointer-navigation');
+});
+
+test('Explorer and recent documents follow the active URL and allow closing a tab', async ({ page }) => {
+  await setup(page, { signedIn: false });
+  await page.goto('/');
+  const explorer = page.getByRole('complementary', { name: 'Portfolio explorer' });
+  const folder = explorer.getByRole('button', { name: 'Work files' });
+  const file = explorer.locator('a[href="/work/commerce-release"]');
+  await expect(explorer.locator('#folder-Work')).toHaveAttribute('inert', '');
+  await expect(folder).toHaveAttribute('aria-expanded', 'false');
+  await folder.click();
+  await expect(folder).toHaveAttribute('aria-expanded', 'true');
+  await file.click();
+  await expect(page).toHaveURL(/\/work\/commerce-release\/?$/);
+  await expect(file).toHaveAttribute('aria-current', 'page');
+  const tabs = page.getByRole('navigation', { name: 'Open documents' });
+  await expect(tabs.getByRole('link', { name: 'commerce-release.md' })).toHaveAttribute('aria-current', 'page');
+  await page.goBack();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(tabs.getByRole('link', { name: 'overview.md' })).toHaveAttribute('aria-current', 'page');
+  await tabs.getByRole('button', { name: 'Close Commerce Release Lab' }).click();
+  await expect(tabs.getByRole('link', { name: 'commerce-release.md' })).toHaveCount(0);
+  await page.reload();
+  await expect(tabs.getByRole('link', { name: 'commerce-release.md' })).toHaveCount(0);
+});
+
+test('Mobile Browse restores focus and the sample trace reaches the public Lab', async ({ page }) => {
+  await setup(page, { signedIn: false });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const browse = page.getByRole('button', { name: 'Browse' });
+  await browse.click();
+  await expect(browse).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('navigation', { name: 'Portfolio files' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(browse).toBeFocused();
+  const trace = page.getByRole('region', { name: 'Can this order be confirmed?' });
+  await trace.getByRole('button', { name: 'Coverage' }).click();
+  await expect(trace.locator('#trace-stage-1')).toContainText('A partially authorized order must remain unconfirmed.');
+  await expect(trace.locator('#trace-stage-1')).toBeVisible();
+  await trace.getByRole('button', { name: 'Triage' }).click();
+  await expect(trace.getByRole('button', { name: 'Triage' })).toHaveAttribute('aria-pressed', 'true');
+  await trace.getByRole('link', { name: 'Reproduce it in the public Lab' }).click();
+  await expect(page).toHaveURL(/\/lab\/commerce-release\/?$/);
+});
+
+test('delivery trace follows the latest selection and honors reduced motion', async ({ page }) => {
+  await setup(page, { signedIn: false });
+  await page.goto('/');
+  const trace = page.getByRole('region', { name: 'Can this order be confirmed?' });
+  const triage = trace.getByRole('button', { name: 'Triage' });
+  const coverage = trace.getByRole('button', { name: 'Coverage' });
+  const position = () => trace.locator('[data-trace-head]').evaluate(el => Number(el.getAttribute('cx')));
+
+  await triage.click();
+  await expect.poll(position).toBeGreaterThan(55);
+  await coverage.click();
+  await expect(coverage).toHaveAttribute('aria-pressed', 'true');
+  await expect(trace.locator('#trace-stage-1')).toBeVisible();
+  await expect(trace.locator('#trace-stage-2')).toBeHidden();
+  await expect.poll(async () => Math.abs((await position()) - 150)).toBeLessThan(0.5);
+
+  await triage.focus();
+  await page.keyboard.press('Enter');
+  expect(await position()).toBeCloseTo(250, 0);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await coverage.click();
+  expect(await position()).toBeCloseTo(150, 0);
+  await expect(trace.locator('#trace-stage-1')).toHaveCSS('animation-name', 'none');
+});
+
+for (const width of [1440, 390]) {
+  test('context preview opens and returns as the same object at ' + width + 'px', async ({ page }) => {
+    await setup(page, { signedIn: false });
+    await page.setViewportSize({ width, height: 844 });
+    await page.addInitScript(() => {
+      document.addEventListener('astro:before-swap', event => {
+        const { viewTransition } = event as Event & { viewTransition: ViewTransition };
+        void viewTransition.ready.then(() => {
+          const root = document.documentElement;
+          const tracked = document.getAnimations().some(animation =>
+            animation.effect instanceof KeyframeEffect &&
+            animation.effect.pseudoElement === '::view-transition-group(context-preview)'
+          );
+          if (tracked && root.dataset.contextHandoff) root.dataset.testHandoff = root.dataset.contextHandoff;
+        }, () => {});
+      });
+    });
+    await page.goto('/work');
+    test.skip(!await page.evaluate(() => !!document.startViewTransition), 'Requires native view transitions');
+    const preview = page.getByRole('link', { name: 'Open Operational Context Graph preview' });
+    await preview.click();
+    await expect(page).toHaveURL(/\/work\/context-graph\/?$/);
+    await expect(page.locator('html')).toHaveAttribute('data-test-handoff', 'open');
+    await expect(page.locator('[data-context-preview]')).toBeInViewport();
+    await page.getByRole('link', { name: 'All work', exact: true }).click();
+    await expect(page).toHaveURL(/\/work\/?#context-graph$/);
+    await expect(page.locator('html')).toHaveAttribute('data-test-handoff', 'close');
+    await expect(preview).toBeInViewport();
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await preview.click();
+    await expect(page).toHaveURL(/\/work\/context-graph\/?$/);
+    await expect(page.locator('html')).not.toHaveAttribute('data-test-handoff');
+    await expect(page.getByRole('heading', { name: 'Operational Context Graph' })).toBeVisible();
+  });
+}

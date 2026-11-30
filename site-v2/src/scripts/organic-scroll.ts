@@ -120,7 +120,7 @@ function initialize() {
         );
         if (progress < 1) frame = requestAnimationFrame(tick);
       };
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches)
+      if (event.detail === 0 || matchMedia("(prefers-reduced-motion: reduce)").matches)
         window.scrollTo(0, top);
       else frame = requestAnimationFrame(tick);
     },

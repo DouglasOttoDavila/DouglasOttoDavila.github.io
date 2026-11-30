@@ -1677,3 +1677,15 @@ time {
   .overview-rows > section, .resume-section { grid-template-columns: 1fr; gap: 16px; padding-block: 32px; }
   .resume-skills > div { grid-template-columns: 1fr; gap: 4px; }
 }
+
+/* Recruiter-facing capability evidence follows the existing reading layout. */
+.ai-evidence-list { list-style: none; padding: 0; margin: 1.5rem 0; display: grid; gap: 1.75rem; }
+.ai-evidence-list li { max-width: 70ch; }
+.ai-evidence-list h3 { margin: 0 0 .5rem; }
+.ai-evidence-list p { margin: 0 0 .65rem; }
+.overview-rows > #ai-expertise { display: block; }
+
+/* Give the architecture diagram the workspace width; retain a readable prose measure. */
+.case-study-body.knowledge-case { max-width: var(--container); }
+.knowledge-case > p { max-width: 68ch; }
+html[data-theme="terminal"] .case-study-body.knowledge-case > .knowledge-flow { max-width: none; }

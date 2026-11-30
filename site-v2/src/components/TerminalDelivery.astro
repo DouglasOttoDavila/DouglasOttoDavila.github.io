@@ -1,13 +1,190 @@
 ---
 import Icon from './Icon.astro';
+const tracePath = 'M50 9 H74 Q80 9 85 15 L90 21 Q95 27 101 27 H118 Q124 27 129 21 L134 15 Q139 9 145 9 H174 Q180 9 185 15 L190 21 Q195 27 201 27 H218 Q224 27 229 21 L234 15 Q239 9 245 9 H250';
 const stages = [
-  { label: 'Requirements', description: 'Clear, testable, and aligned', icon: 'article' },
-  { label: 'Automation', description: 'Reliable, maintainable, and useful', icon: 'nodes' },
-  { label: 'Evidence', description: 'Confidence through real results', icon: 'shield' },
-  { label: 'Engineering judgment', description: 'Context turns quality into value', icon: 'target' },
+  {
+    label: 'Requirement', icon: 'article', output: 'Readiness finding',
+    result: 'Define what happens when a payment is authorized for less than the order total.',
+    detail: 'A $60 authorization on a $100 order exposes a missing acceptance criterion.',
+    href: '/work/user-story-evaluator', link: 'Inspect requirements review'
+  },
+  {
+    label: 'Coverage', icon: 'nodes', output: 'Executable check',
+    result: 'A partially authorized order must remain unconfirmed.',
+    detail: 'Set up a $100 order, authorize $60, then assert that checkout blocks confirmation.',
+    href: '/work/commerce-release', link: 'Read the commerce case study'
+  },
+  {
+    label: 'Triage', icon: 'target', output: 'Failure evidence',
+    result: 'Checkout confirmed the order after a $60 authorization.',
+    detail: 'The order record and payment response show the mismatch. The confirmation rule is the first place to investigate.',
+    href: '/lab/commerce-release', link: 'Reproduce it in the public Lab'
+  }
 ] as const;
 ---
-<aside class="terminal-only terminal-delivery" aria-label="Delivery flow">
-  <p class="delivery-label">Delivery flow <span aria-hidden="true">//</span></p>
-  <ol>{stages.map(stage => <li><span class="delivery-node"><Icon name={stage.icon} size={25}/></span><div><h2>{stage.label}</h2><p>{stage.description}</p></div></li>)}</ol>
-</aside>
+<section class="terminal-only delivery-trace" aria-labelledby="delivery-title" data-delivery-trace>
+  <header class="trace-header">
+    <span><Icon name="nodes" size={17} /> Delivery trace</span>
+    <span>Sample data</span>
+  </header>
+  <div class="trace-body">
+    <h2 id="delivery-title">Can this order be confirmed?</h2>
+    <p>Follow a partial payment from requirement to failure evidence.</p>
+    <div class="trace-controls" role="group" aria-label="Inspect a delivery stage" hidden>
+      {stages.map((stage, i) => <button type="button" data-trace-stage={i} aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={`trace-stage-${i}`}><Icon name={stage.icon} size={16} />{stage.label}</button>)}
+    </div>
+    <svg class="trace-map" viewBox="0 0 300 32" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path class="trace-wire" data-trace-wire pathLength="1" d={tracePath} />
+      <path class="trace-current" data-trace-current pathLength="1" d={tracePath} />
+      <circle cx="50" cy="9" r="3" /><circle cx="150" cy="9" r="3" /><circle cx="250" cy="9" r="3" />
+      <ellipse data-trace-head cx="50" cy="9" rx="4" ry="4" />
+    </svg>
+    <div class="trace-output">
+      <div class="trace-frame" aria-hidden="true" data-trace-frame></div>
+      {stages.map((stage, i) => <div id={`trace-stage-${i}`} class="trace-result" data-trace-result={i}>
+        <p class="trace-result-label">{stage.output}</p>
+        <p class="trace-finding">{stage.result}</p>
+        <p>{stage.detail}</p>
+        <a href={stage.href} class="text-link" data-astro-reload={stage.href.startsWith('/lab/') || undefined}>{stage.link} <span aria-hidden="true">→</span></a>
+      </div>)}
+    </div>
+    <p class="sr-only" role="status" data-trace-announcement></p>
+  </div>
+</section>
+<script>
+  import { springValue } from 'motion';
+
+  const motionAllowed = window.matchMedia('(prefers-reduced-motion: no-preference)');
+  const terminalMotion = () => motionAllowed.matches && document.documentElement.dataset.theme === 'terminal';
+  const introKey = 'terminal-overview-intro';
+  let playedIntro = false;
+  let disposeTrace: (() => void) | undefined;
+
+  function playIntro(trace: HTMLElement) {
+    if (playedIntro || !terminalMotion()) return;
+    try { if (sessionStorage.getItem(introKey)) return; } catch { /* Use the current visit. */ }
+    playedIntro = true;
+    const body = document.body;
+    const events = new AbortController();
+    let remembered = false;
+    body.addEventListener('animationstart', ({ animationName }) => {
+      if (remembered || (animationName !== 'overview-tab-focus' && animationName !== 'trace-connect')) return;
+      remembered = true;
+      try { sessionStorage.setItem(introKey, '1'); } catch { /* Use the current visit. */ }
+    }, { signal: events.signal });
+    body.addEventListener('animationend', ({ animationName }) => {
+      if (animationName === 'overview-tab-focus') body.removeAttribute('data-overview-intro');
+    }, { signal: events.signal });
+    body.setAttribute('data-overview-intro', '');
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      if (terminalMotion() && !trace.hasAttribute('data-inspected')) trace.setAttribute('data-trace-intro', '');
+    }, { threshold: 0.2 });
+    observer.observe(trace.querySelector('.trace-map')!);
+    return {
+      stopObserving: () => observer.disconnect(),
+      dispose: () => {
+        observer.disconnect();
+        events.abort();
+        body.removeAttribute('data-overview-intro');
+      }
+    };
+  }
+
+  function initializeTrace() {
+    const trace = document.querySelector<HTMLElement>('[data-delivery-trace]');
+    if (!trace || trace.dataset.ready) return;
+    const controls = trace.querySelector<HTMLElement>('.trace-controls')!;
+    const buttons = Array.from(controls.querySelectorAll('button'));
+    const results = Array.from(trace.querySelectorAll<HTMLElement>('[data-trace-result]'));
+    const announcement = trace.querySelector<HTMLElement>('[data-trace-announcement]')!;
+    const wire = trace.querySelector<SVGPathElement>('[data-trace-wire]')!;
+    const line = trace.querySelector<SVGPathElement>('[data-trace-current]')!;
+    const head = trace.querySelector<SVGEllipseElement>('[data-trace-head]')!;
+    const frame = trace.querySelector<HTMLElement>('[data-trace-frame]')!;
+    const output = frame.parentElement!;
+    const wireLength = wire.getTotalLength();
+    const progress = springValue<number>(0, { stiffness: 310, damping: 30, mass: 0.85 });
+    const frameHeight = springValue<number>(1, { stiffness: 340, damping: 32, mass: 0.85 });
+    let selected = 0;
+
+    const paintProgress = (value: number) => {
+      const fraction = Math.max(0, Math.min(value / 2, 1));
+      const point = wire.getPointAtLength(fraction * wireLength);
+      line.style.strokeDasharray = String(fraction) + ' 1';
+      head.setAttribute('cx', String(point.x));
+      head.setAttribute('cy', String(point.y));
+    };
+    const paintFrame = (height: number) => { frame.style.transform = 'scaleY(' + Math.max(0, height) / 100 + ')'; };
+    const stopProgress = progress.on('change', paintProgress);
+    const stopFrame = frameHeight.on('change', paintFrame);
+    const sizeFrame = () => frameHeight.jump(results[selected].offsetHeight || 1);
+    const resetMotion = () => {
+      progress.jump(selected);
+      sizeFrame();
+      document.body.removeAttribute('data-overview-intro');
+      trace.removeAttribute('data-trace-intro');
+      results[selected].classList.remove('trace-swap');
+    };
+    let outputWidth = 0;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width === outputWidth) return;
+      outputWidth = entry.contentRect.width;
+      sizeFrame();
+    });
+    motionAllowed.addEventListener('change', resetMotion);
+
+    trace.dataset.ready = 'true';
+    controls.hidden = false;
+    results.slice(1).forEach(result => { result.hidden = true; });
+    sizeFrame();
+    outputWidth = output.getBoundingClientRect().width;
+    observer.observe(output);
+    const intro = playIntro(trace);
+
+    buttons.forEach((button, index) => button.addEventListener('click', event => {
+      trace.setAttribute('data-inspected', '');
+      trace.removeAttribute('data-trace-intro');
+      intro?.stopObserving();
+      if (selected === index) return;
+
+      const animate = event.detail > 0 && terminalMotion();
+      selected = index;
+      controls.dataset.stage = String(index);
+      buttons.forEach((item, i) => item.setAttribute('aria-pressed', String(index === i)));
+      results.forEach((result, i) => {
+        result.hidden = index !== i;
+        result.classList.toggle('trace-swap', index === i && animate);
+      });
+      announcement.textContent = results[index].querySelector('.trace-finding')?.textContent ?? '';
+
+      if (animate) {
+        progress.set(index);
+        frameHeight.set(results[index].offsetHeight);
+      } else {
+        resetMotion();
+      }
+    }));
+
+    let mounted = true;
+    void document.fonts.ready.then(() => { if (mounted) sizeFrame(); });
+
+    disposeTrace = () => {
+      mounted = false;
+      observer.disconnect();
+      intro?.dispose();
+      motionAllowed.removeEventListener('change', resetMotion);
+      stopFrame();
+      stopProgress();
+      frameHeight.destroy();
+      progress.destroy();
+    };
+  }
+  initializeTrace();
+  document.addEventListener('astro:page-load', initializeTrace);
+  document.addEventListener('astro:before-swap', () => {
+    disposeTrace?.();
+    disposeTrace = undefined;
+  });
+</script>

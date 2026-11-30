@@ -5,24 +5,14 @@ company: Object Edge
 location: Brazil · Hybrid
 start: Feb 2020
 end: Jan 2023
-summary: Delivered automation, API, performance, and exploratory testing for commerce platforms and middleware integrations.
+summary: Established automation-first QA practices with regression frameworks, API coverage, and testability improvements.
 responsibilities:
-  - Delivered QA for Oracle Commerce Cloud (OCC), Oracle Integration Cloud (OIC), and complex middleware integrations.
-  - Automated browser regression suites with Selenium, WebdriverIO, and Cypress.
-  - Built API tests with Postman and performance and stress tests with JMeter.
-  - Designed test plans in TestRail and Zephyr for Agile delivery teams.
-  - Collaborated with Agile and Scrum teams to support faster releases and improved sprint QA velocity.
-outcomes:
-  - value: 60%
-    label: less manual testing effort
-    verified: true
-  - value: 90%+
-    label: test coverage achieved
-    verified: true
-skills: [Selenium, WebdriverIO, Cypress, Postman, JMeter, TestRail, Zephyr, OCC/OIC, eCommerce, API testing, Agile/Scrum]
+  - "Built a data-driven Python/Selenium framework and automated regression suites to reduce manual testing effort."
+  - "Created API coverage with Postman and REST testing tools; partnered with developers on testability improvements."
+outcomes: []
+skills: ["Selenium", "Python", "Postman", "TestNG", "SQL", "REST APIs", "Agile/Scrum"]
 stage: automation
 ---
 
-- Built browser regression coverage across modern and legacy automation stacks.
-- Tested REST integrations, commerce workflows, and performance-sensitive paths.
-- Created test plans and reporting structures that made delivery risk easier to inspect.
+- Built a data-driven Python/Selenium framework and automated regression suites to reduce manual testing effort.
+- Created API coverage with Postman and REST testing tools; partnered with developers on testability improvements.

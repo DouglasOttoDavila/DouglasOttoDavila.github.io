@@ -1,0 +1,34 @@
+---
+title: Enterprise Knowledge Base
+description: A proposal informed by client POC work, combining multi-source ingestion, an LLM-maintained wiki, and graph-guided retrieval for engineering knowledge.
+kind: case-study
+status: prototype
+year: 2026
+featured: true
+skills: [RAG, Prompt engineering, MCP, Knowledge graphs, Azure Storage, Context engineering]
+signal: teal
+---
+
+import KnowledgeRetrievalFlow from '../../components/KnowledgeRetrievalFlow.astro';
+
+## The engineering problem
+
+Requirements, documentation and source-code context are scattered across tools and projects. Finding the relevant source material is a prerequisite for useful AI-assisted requirements review, test design and investigation.
+
+## My contribution and scope
+
+I developed an enterprise knowledge-base POC in client work and used that experience to propose a modified architecture for multiple projects and products. This case study describes the proposal; it does not claim every component was deployed in production. Client identities and internal artifacts are omitted.
+
+## Proposed knowledge retrieval flow
+
+<KnowledgeRetrievalFlow />
+
+## What the architecture combines
+
+The maintained wiki is inspired by [Andrej Karpathy's LLM Wiki concept](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f). The explicit graph and enterprise source connectors extend that pattern. Azure Storage is the document store; a separate retrieval layer must implement search and ranking. Azure AI Search is one option for keyword and vector retrieval, rather than a property automatically supplied by storage.
+
+## Quality considerations
+
+The design calls for checking document relevance, source grounding, metadata accuracy and entity relationships. Permission changes, stale documents, ambiguous entities and missing evidence must be handled explicitly. Generated summaries and graph relationships need source traceability and review; they are not independent evidence.
+
+My broader client experience includes Generative AI testing, RAG retrieval and grounding evaluation, prompt engineering and evaluation, structured JSON validation, and n8n automation. No benchmark scores or production impact measurements are claimed for this proposal.
